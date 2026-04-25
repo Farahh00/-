@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وصفة بلمحة</title>
+
+<style>
+body {margin:0;font-family:Tahoma;background:#f5f5f5;}
+.header {background:linear-gradient(#8bc34a,#6da93f);color:white;text-align:center;padding:20px;}
+.search {width:90%;padding:10px;border-radius:20px;border:none;margin-top:10px;}
+
+.categories {display:flex;justify-content:space-around;padding:15px;}
+.cat {background:white;padding:10px;border-radius:15px;cursor:pointer;}
+
+.recipes {padding:10px;}
+.card {display:flex;background:white;border-radius:15px;margin-bottom:15px;overflow:hidden;}
+.card img {width:120px;object-fit:cover;}
+.info {padding:10px;flex:1;}
+
+button {background:#6da93f;color:white;border:none;padding:8px;border-radius:10px;cursor:pointer;}
+
+.footer {position:fixed;bottom:0;width:100%;background:white;display:flex;justify-content:space-around;padding:10px;}
+
+#details, #login {display:none;padding:20px;}
+
+input {display:block;margin:10px auto;padding:10px;width:80%;}
+</style>
+
+</head>
+
+<body>
+
+<!-- تسجيل الدخول -->
+<div id="login">
+<h2 style="text-align:center;">تسجيل الدخول</h2>
+<input type="text" id="user" placeholder="اسم المستخدم">
+<input type="password" id="pass" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div id="app" style="display:none;">
+
+<header class="header">
+<h1>🍴 وصفة بلمحة</h1>
+<input type="text" id="search" placeholder="ابحث..." class="search">
+</header>
+
+<section class="categories">
+<div class="cat" onclick="filterCategory('الكل')">الكل</div>
+<div class="cat" onclick="filterCategory('فطور')">🍳 فطور</div>
+<div class="cat" onclick="filterCategory('غداء')">🍲 غداء</div>
+<div class="cat" onclick="filterCategory('عشاء')">🍔 عشاء</div>
+<div class="cat" onclick="filterCategory('حلويات')">🍰 حلويات</div>
+</section>
+
+<section class="recipes" id="recipes"></section>
+
+</div>
+
+<!-- صفحة التفاصيل -->
+<div id="details"></div>
+
+<script>
+
+// تسجيل دخول
+function login(){
+let u = document.getElementById("user").value;
+let p = document.getElementById("pass").value;
+
+if(u==="admin" && p==="1234"){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+loadRecipes();
+}else{
+alert("بيانات غلط!");
+}
+}
+
+// الوصفات
+const recipesData = [
+{
+name:"بان كيك",
+category:"فطور",
+time:20,
+calories:320,
+img:"https://www.moulinex-me.com/medias/?context=bWFzdGVyfHJvb3R8NzcyMzl8aW1hZ2UvanBlZ3xhRFZqTDJnMk1DOHhOVGsyT0RZMU1qWXlNemt3TWk1cWNHY3wzY2IxYjA1MTFlNzdhNjMwMDVlNWQzNzBiNmNhZGM5MDRiMDIwYWYyYTcxNTZjYmJjMzUyZTQ5OGZjZjM1NWFh",
+ingredients:[
+"كأس ونصف طحين",
+"ملعقة كبيرة بيكنج باودر",
+"ملعقة كبيرة سكر",
+"بيضة",
+"ملعقة زيت أو زبدة",
+"كأس حليب",
+"فانيلا",
+"ربع ظرف دريم ويب (اختياري)"
+],
+steps:"اخلطي جميع المكونات جيدًا حتى يصبح القوام ناعمًا مثل الكيك. اسكبي الخليط على صاج ساخن، وعندما تظهر الفقاعات على السطح وتتماسك الأطراف، اقلبيه حتى ينضج. قدميه مع الإضافات التي تفضلينها."
+},
+
+{
+name:"باستا بالطماطم",
+category:"غداء",
+time:30,
+calories:450,
+img:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9",
+ingredients:[
+"زبدة + زيت",
+"ثوم مفروم",
+"نصف علبة معجون طماطم",
+"مكعب ماجي",
+"فلفل أسود",
+"بهارات إيطالية",
+"ريحان",
+"ماء",
+"كريمة طبخ",
+"جبن موزريلا",
+"باستا مسلوقة",
+"جبن بارميزان"
+],
+steps:"في مقلاة، ذوّبي الزبدة مع الزيت ثم أضيفي الثوم وقلبيه. أضيفي معجون الطماطم والبهارات، ثم الماء واتركيها تغلي. أضيفي الكريمة والموزريلا ثم الباستا وقلّبي حتى تتسبك. قدميها مع جبن بارميزان."
+},
+
+{
+name:"دجاج مشوي",
+category:"عشاء",
+time:40,
+calories:380,
+img:"https://kitchen.sayidaty.net/uploads/small/c7/c7cfb5b65ea6ff68da7a85286b7b12aa_w750_h500.jpg",
+ingredients:[
+"زبادي",
+"عصير ليمون",
+"ثوم مهروس",
+"بابريكا",
+"فلفل أسود",
+"ملح",
+"زيت زيتون",
+"دجاج"
+],
+steps:"اخلطي الزبادي مع الليمون والثوم والبهارات وزيت الزيتون، ثم غطي الدجاج واتركيه في الثلاجة 3 ساعات. شوّحيه على نار عالية ثم خففي النار وغطّي حتى ينضج. قدميه مع سلطة."
+},
+
+{
+name:"كيك الشوكولاتة",
+category:"حلويات",
+time:60,
+calories:520,
+img:"https://kitchen.sayidaty.net/uploads/small/2f/2f65333d1a6d4ea523f16e53bc70f62e_w750_h750.jpg",
+ingredients:[
+"2 كوب دقيق",
+"¾ كوب كاكاو",
+"1½ كوب سكر",
+"ملعقة بيكنج باودر",
+"½ ملعقة بيكنج صودا",
+"رشة ملح",
+"½ كوب زيت",
+"2 بيض",
+"1 كوب حليب",
+"1 كوب ماء ساخن أو قهوة"
+],
+steps:"اخلطي المكونات الجافة ثم أضيفي السائلة تدريجيًا. اسكبي الخليط في قالب وادخليه الفرن على 170 درجة لمدة 30–45 دقيقة. زيّنيه حسب رغبتك."
+}
+];
+
+// عرض الوصفات
+function loadRecipes(data = recipesData){
+let container = document.getElementById("recipes");
+container.innerHTML="";
+
+data.forEach((r,i)=>{
+container.innerHTML += `
+<div class="card">
+<img src="${r.img}">
+<div class="info">
+<h3>${r.name}</h3>
+<p>⏱ ${r.time} دقيقة | 🔥 ${r.calories}</p>
+<button onclick="showDetails(${i})">عرض</button>
+</div>
+</div>`;
+});
+}
+
+// فلترة
+function filterCategory(cat){
+if(cat==="الكل"){loadRecipes();return;}
+let f = recipesData.filter(r=>r.category===cat);
+loadRecipes(f);
+}
+
+// بحث
+document.getElementById("search").addEventListener("input", e=>{
+let val = e.target.value;
+let f = recipesData.filter(r=>r.name.includes(val));
+loadRecipes(f);
+});
+
+// التفاصيل
+function showDetails(i){
+let r = recipesData[i];
+
+document.getElementById("app").style.display="none";
+let d = document.getElementById("details");
+d.style.display="block";
+
+d.innerHTML = `
+<h2>${r.name}</h2>
+<img src="${r.img}" style="
+width:300px;
+max-width:100%;
+display:block;
+margin:auto;
+border-radius:15px;
+">
+<h3>المكونات:</h3>
+<ul>${r.ingredients.map(x=>`<li>${x}</li>`).join("")}</ul>
+<h3>طريقة التحضير:</h3>
+<p>${r.steps}</p>
+<button onclick="back()">رجوع</button>
+`;
+}
+
+function back(){
+document.getElementById("details").style.display="none";
+document.getElementById("app").style.display="block";
+}
+
+// بدء
+document.getElementById("login").style.display="block";
+
+</script>
+
+</body>
+</html>
